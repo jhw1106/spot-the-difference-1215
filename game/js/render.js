@@ -87,6 +87,16 @@ const Render = (() => {
     P.rr(c, x, PANEL_Y, PANEL_W, PANEL_H, 10); c.clip();
     c.drawImage(sceneThumb(scene, variant === 0 ? 'left' : 'right'), x, PANEL_Y, PANEL_W, PANEL_H);
     const st = Engine.state;
+    // Blink comparator flicker on the original panel.
+    if (variant === 0 && now < st.blinkUntil && st.screen === 'play') {
+      const phase = Math.floor(now / 240) % 2;
+      if (phase === 0) c.drawImage(sceneThumb(scene, 'right'), x, PANEL_Y, PANEL_W, PANEL_H);
+      c.strokeStyle = 'rgba(122,201,184,.95)'; c.lineWidth = 5;
+      P.rr(c, x + 3, PANEL_Y + 3, PANEL_W - 6, PANEL_H - 6, 9); c.stroke();
+      c.fillStyle = 'rgba(24,60,54,.88)';
+      P.rr(c, x + PANEL_W - 150, PANEL_Y + 12, 136, 30, 15); c.fill();
+      P.text(c, '👁 BLINKING', x + PANEL_W - 82, PANEL_Y + 28, 'bold 15px Georgia, serif', '#9fe8d8');
+    }
     // Hint shimmer: a breathing dashed halo around the neighbourhood.
     if (st.hintId && (st.screen === 'play')) {
       const diff = scene.diffs.find(dd => dd.id === st.hintId);
@@ -228,19 +238,21 @@ const Render = (() => {
     const st = Engine.state;
     // Message line, left.
     c.fillStyle = 'rgba(58,44,88,.75)';
-    P.rr(c, 28, 630, 640, 66, 16); c.fill();
+    P.rr(c, 28, 630, 512, 66, 16); c.fill();
     c.strokeStyle = 'rgba(255,220,160,.3)'; c.lineWidth = 1.4;
-    P.rr(c, 28, 630, 640, 66, 16); c.stroke();
+    P.rr(c, 28, 630, 512, 66, 16); c.stroke();
     P.text(c, st.message, 52, 654, 'italic 19px Georgia, serif', INK, 'left');
     P.text(c, st.paused ? 'Paused — press P or the button to resume.'
-      : 'Click a difference in either picture · H hint · P pause · M mute',
+      : 'Click either picture · H hint · B blink · P pause · M mute',
       52, 681, '15px Georgia, serif', DIM, 'left');
     // Controls, right.
-    button(c, 'hint', 692, 634, 168, 58,
+    button(c, 'hint', 556, 634, 150, 58,
       `💡 Hint ×${st.hintsLeft}`, { action: actions.hint, disabled: st.hintsLeft <= 0, fontSize: 20 });
-    button(c, 'pause', 872, 634, 118, 58, st.paused ? '▶ Resume' : '⏸ Pause',
-      { action: actions.pause, fontSize: 18 });
-    button(c, 'restart', 1002, 634, 118, 58, '↺ Restart', { action: actions.restart, fontSize: 18 });
+    button(c, 'blink', 718, 634, 150, 58,
+      `👁 Blink ×${st.blinkCharges}`, { action: actions.blink, disabled: st.blinkCharges <= 0, fontSize: 20 });
+    button(c, 'pause', 880, 634, 114, 58, st.paused ? '▶ Resume' : '⏸ Pause',
+      { action: actions.pause, fontSize: 17 });
+    button(c, 'restart', 1006, 634, 114, 58, '↺ Restart', { action: actions.restart, fontSize: 17 });
     button(c, 'scenes', 1132, 634, 120, 58, '☰ Scenes', { action: actions.scenes, fontSize: 18 });
   }
 
@@ -446,7 +458,7 @@ const Render = (() => {
       ['👀  Two pictures, almost twins', 'Every scene is painted twice. The right-hand twin hides a set of small changes: a colour swapped, an object added, a detail gone.'],
       ['🖱  Click either picture', 'Spot a difference and click it in whichever panel you noticed it. Gold rings mark your finds on both pictures, and the counter shows how many remain.'],
       ['⏱  Beat the clock', 'Each scene has its own time limit. A wrong click costs 75 points and 5 seconds, so hunt carefully — quick, accurate finds and streaks earn bonuses.'],
-      ['💡  Hints shimmer', 'Three hints per scene. One pulses a halo around the neighbourhood of a remaining difference, for 150 points.'],
+      ['💡  Hints shimmer, blinks jump', 'Three hints per scene pulse a halo around one remaining difference (150 points). Two blinks flicker the twin over the original, so changed spots seem to jump.'],
       ['★  Stars and scenes', 'Finish a scene to unlock the next of the six, from an easy harbour dawn to ten quiet changes on the reef. Leftover time, few misses and unused hints earn up to three stars.'],
     ];
     lines.forEach(([head, body], i) => {

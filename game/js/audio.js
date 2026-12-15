@@ -58,8 +58,34 @@ const Sound = (() => {
 
   const LADDER = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0];
 
+  // A slow, quiet pad underneath everything: four chords, one every four
+  // seconds, with a sparse music-box note on top. Starts on first unlock.
+  let musicTimer = null;
+  let chordIndex = 0;
+  const CHORDS = [
+    [220.0, 261.63, 329.63],   // A minor
+    [174.61, 220.0, 261.63],   // F major
+    [196.0, 246.94, 293.66],   // G major
+    [164.81, 196.0, 246.94],   // E minor
+  ];
+  function playChord() {
+    if (!ctx) return;
+    const chord = CHORDS[chordIndex % CHORDS.length];
+    chordIndex += 1;
+    for (const freq of chord) note(freq, 0, 4.4, 0.028, 'triangle');
+    if (Math.random() < 0.75) {
+      const top = LADDER[Math.floor(Math.random() * 6)];
+      note(top, 1.1 + Math.random() * 1.6, 1.6, 0.022);
+    }
+  }
+  function startMusic() {
+    if (musicTimer || !ctx) return;
+    playChord();
+    musicTimer = setInterval(playChord, 4000);
+  }
+
   return {
-    unlock() { ensure(); },
+    unlock() { if (ensure()) startMusic(); },
     isMuted() { return muted; },
     toggleMute() {
       muted = !muted;

@@ -20,6 +20,7 @@
     back() { Sound.click(); st.screen = 'title'; },
     startScene(index) { Sound.unlock(); Sound.pageTurn(); Engine.startLevel(index); },
     hint() { Engine.useHint(); },
+    blink() { Engine.useBlink(); },
     pause() {
       if (st.screen !== 'play') return;
       st.paused = !st.paused;
@@ -81,6 +82,7 @@
     if (key === 'm') { actions.mute(); return; }
     if (st.screen === 'play') {
       if (key === 'h') Engine.useHint();
+      else if (key === 'b') Engine.useBlink();
       else if (key === 'p' || key === ' ') { event.preventDefault(); actions.pause(); }
       else if (key === 'r') actions.restart();
       else if (key === 'escape') actions.scenes();
@@ -105,7 +107,9 @@
       st.found = new Set(['bird', 'stripe', 'cupcake', 'cushion', 'can']);
       st.score = 1480; st.streak = 3; st.bestStreak = 3;
       st.timeLeft = 121; st.elapsed = 74; st.hintsLeft = 2; st.hintsUsed = 1;
-      Engine.say('Found: a coral watering can. 3 to go.');
+      st.hintId = 'hat';
+      st.hintUntil = performance.now() + 60000;
+      Engine.say('Found: a coral watering can. 3 to go — a hint shimmers…');
       Render.mouse.x = Render.PANEL_X[1] + 418;
       Render.mouse.y = Render.PANEL_Y + 326;
     } else if (name === 'reef') {

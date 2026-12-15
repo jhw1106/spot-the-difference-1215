@@ -15,6 +15,8 @@ const Engine = (() => {
     misses: 0,
     hintsLeft: 3,
     hintsUsed: 0,
+    blinkCharges: 2,
+    blinkUntil: 0,
     timeLeft: 0,
     timeTotal: 0,
     elapsed: 0,
@@ -65,6 +67,8 @@ const Engine = (() => {
     state.misses = 0;
     state.hintsLeft = 3;
     state.hintsUsed = 0;
+    state.blinkCharges = 2;
+    state.blinkUntil = 0;
     state.timeTotal = sc.time;
     state.timeLeft = sc.time;
     state.elapsed = 0;
@@ -156,6 +160,19 @@ const Engine = (() => {
     return true;
   }
 
+  // Blink comparator: the twin flickers over the original for a moment, so
+  // changed spots seem to jump. Two charges per scene keeps it a treat,
+  // not a solution.
+  function useBlink() {
+    if (state.screen !== 'play' || state.paused) return false;
+    if (state.blinkCharges <= 0) { say('No blinks left in this scene.'); return false; }
+    state.blinkCharges -= 1;
+    state.blinkUntil = performance.now() + 1800;
+    Sound.hint();
+    say('Blink! Watch the original — whatever jumps has changed.');
+    return true;
+  }
+
   function completeLevel() {
     const timeBonus = Math.round(state.timeLeft) * 10;
     const cleanBonus = state.misses === 0 ? 400 : state.misses <= 2 ? 150 : 0;
@@ -229,6 +246,6 @@ const Engine = (() => {
     return SCENES.reduce((sum, sc) => sum + (state.best[sc.id] ? state.best[sc.id].stars : 0), 0);
   }
 
-  return { SCENES, state, scene, remaining, startLevel, clickScene, useHint,
+  return { SCENES, state, scene, remaining, startLevel, clickScene, useHint, useBlink,
            update, say, totalStars, save };
 })();
