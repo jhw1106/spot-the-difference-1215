@@ -111,6 +111,20 @@ const Render = (() => {
         c.restore();
       }
     }
+    // Ambient life drifting over the painting — identical on both panels,
+    // so it can never be mistaken for a difference.
+    {
+      const motes = P.rng(2026);
+      for (let i = 0; i < 16; i++) {
+        const mx0 = motes() * 600, my0 = motes() * 500, ph = motes() * 6.28;
+        const mx = x + ((mx0 + now / 90 + Math.sin(now / 1400 + ph) * 14) % 600);
+        const my = PANEL_Y + my0 + Math.sin(now / 1100 + ph * 2) * 10;
+        c.save();
+        c.globalAlpha = 0.10 + 0.08 * Math.sin(now / 700 + ph);
+        P.circ(c, mx, my, 2.6, '#ffffff');
+        c.restore();
+      }
+    }
     // Found markers: gold double ring + tick, on BOTH panels.
     for (const diff of scene.diffs) {
       if (!st.found.has(diff.id)) continue;
@@ -361,8 +375,9 @@ const Render = (() => {
       for (let s = 0; s < 3; s++) {
         P.star(c, x + cardW - 86 + s * 30, y + 196, 12, s < stars ? '#e8a33d' : '#d8cbb2');
       }
+      const grade = ['Gentle', 'Easy', 'Medium', 'Tricky', 'Hard', 'Expert'][i];
       P.text(c, locked ? 'Finish the previous scene to unlock'
-        : `${scene.diffs.length} differences · ${formatTime(scene.time)}${best ? ` · best ${best.score}` : ''}`,
+        : `${grade} · ${scene.diffs.length} differences · ${formatTime(scene.time)}${best ? ` · best ${best.score}` : ''}`,
         x + 18, y + 228, '16px Georgia, serif', '#7a6448', 'left');
       if (hover) {
         c.strokeStyle = GOLD; c.lineWidth = 3.5;

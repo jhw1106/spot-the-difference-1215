@@ -29,11 +29,12 @@ node serve.ts        # then open http://localhost:8080
 
 Or serve `game/` with any static file server and open `game/index.html`.
 No build step, no network requests, no dependencies. All art is canvas
-vector painting and every sound is synthesised with WebAudio.
+vector painting and every sound is synthesised with WebAudio, including a quiet ambient pad under the hunt.
 
 - **Click / tap** either picture to claim a difference
 - **H** — hint: a shimmering halo around one remaining difference (3 per
-  scene, −150 points each)
+  scene, −150 points each); **B** — blink: the twin flickers over the
+  original so changed spots jump (2 per scene)
 - **P** pause · **R** restart · **M** mute · **Esc** scene select
 - Wrong clicks cost 75 points and 5 seconds; fast, precise finds and
   streaks earn bonuses, and leftover time, careful eyes and unused hints
